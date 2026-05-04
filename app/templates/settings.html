@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Настройки — TG Граббер</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .settings-wrap {
+            max-width: 500px;
+            margin: 2rem auto;
+            padding: 1rem;
+        }
+        .back-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+        .back-link:hover {
+            color: var(--accent-hover);
+        }
+        .success-msg {
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid var(--success);
+            border-radius: 6px;
+            padding: 0.7rem 1rem;
+            color: var(--success);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .error-msg {
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            padding: 0.7rem 1rem;
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1><span>TG</span> Граббер Новостей</h1>
+        <div>
+            <span style="color:var(--text-muted);margin-right:1rem">{{ username }}</span>
+            <a href="/logout" class="btn btn-danger btn-sm">Выйти</a>
+        </div>
+    </nav>
+
+    <div class="settings-wrap">
+        <a href="/" class="back-link">&larr; Назад к панели</a>
+
+        <div class="card">
+            <h3>Настройки аккаунта</h3>
+
+            {% if message %}
+            <div class="success-msg">{{ message }}</div>
+            {% endif %}
+            {% if error %}
+            <div class="error-msg">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" action="/settings">
+                <div class="form-group">
+                    <label>Новый логин</label>
+                    <input type="text" name="new_username" value="{{ username }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Новый пароль</label>
+                    <input type="password" name="new_password" placeholder="Оставьте пустым, чтобы не менять">
+                </div>
+                <div class="form-group">
+                    <label>Подтвердите пароль</label>
+                    <input type="password" name="confirm_password" placeholder="Повторите новый пароль">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:0.8rem;font-size:1rem">Сохранить</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

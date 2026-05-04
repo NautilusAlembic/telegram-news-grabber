@@ -1,4 +1,4 @@
-// ──────────────── Toast Notifications ────────────────
+// ──────────────── Уведомления ────────────────
 
 function showToast(message, type = 'success') {
     let container = document.querySelector('.toast-container');
@@ -22,7 +22,7 @@ function showToast(message, type = 'success') {
 }
 
 
-// ──────────────── Tabs ────────────────
+// ──────────────── Вкладки ────────────────
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -37,7 +37,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 });
 
 
-// ──────────────── API Helpers ────────────────
+// ──────────────── API ────────────────
 
 async function apiGet(url) {
     const res = await fetch(url);
@@ -67,7 +67,7 @@ async function apiDelete(url) {
 }
 
 
-// ──────────────── Stats ────────────────
+// ──────────────── Статистика ────────────────
 
 async function loadStats() {
     try {
@@ -78,12 +78,12 @@ async function loadStats() {
         document.getElementById('stat-grabbed').textContent = stats.grabbed;
         document.getElementById('stat-posted').textContent = stats.posted;
     } catch (e) {
-        console.error('Failed to load stats:', e);
+        console.error('Ошибка загрузки статистики:', e);
     }
 }
 
 
-// ──────────────── Sources ────────────────
+// ──────────────── Источники ────────────────
 
 async function loadSources() {
     try {
@@ -92,7 +92,7 @@ async function loadSources() {
         tbody.innerHTML = '';
 
         if (sources.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No source channels added yet</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Каналы-источники ещё не добавлены</td></tr>';
             return sources;
         }
 
@@ -102,13 +102,13 @@ async function loadSources() {
                     <td><strong>${escHtml(s.title)}</strong><br><small style="color:var(--text-muted)">${escHtml(s.channel_id)}</small></td>
                     <td>
                         <span class="badge ${s.is_active ? 'badge-active' : 'badge-inactive'}">
-                            ${s.is_active ? 'Active' : 'Inactive'}
+                            ${s.is_active ? 'Активен' : 'Пауза'}
                         </span>
                     </td>
                     <td>${s.last_message_id || 0}</td>
                     <td>
-                        <button class="btn btn-sm btn-warning" onclick="toggleSource(${s.id})">${s.is_active ? 'Pause' : 'Resume'}</button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteSource(${s.id})">Delete</button>
+                        <button class="btn btn-sm btn-warning" onclick="toggleSource(${s.id})">${s.is_active ? 'Пауза' : 'Запустить'}</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSource(${s.id})">Удалить</button>
                     </td>
                 </tr>
             `;
@@ -116,7 +116,7 @@ async function loadSources() {
 
         return sources;
     } catch (e) {
-        showToast('Failed to load sources: ' + e.message, 'error');
+        showToast('Ошибка загрузки источников: ' + e.message, 'error');
         return [];
     }
 }
@@ -132,36 +132,36 @@ async function addSource() {
     try {
         await apiPost('/api/sources', fd);
         input.value = '';
-        showToast('Source channel added');
+        showToast('Канал-источник добавлен');
         await Promise.all([loadSources(), loadStats(), updateMappingSelects()]);
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 async function deleteSource(id) {
-    if (!confirm('Delete this source channel?')) return;
+    if (!confirm('Удалить этот канал-источник?')) return;
     try {
         await apiDelete(`/api/sources/${id}`);
-        showToast('Source deleted');
+        showToast('Источник удалён');
         await Promise.all([loadSources(), loadStats(), loadMappings(), updateMappingSelects()]);
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 async function toggleSource(id) {
     try {
         const result = await apiPost(`/api/sources/${id}/toggle`, new FormData());
-        showToast(result.is_active ? 'Source activated' : 'Source paused');
+        showToast(result.is_active ? 'Источник активирован' : 'Источник на паузе');
         await loadSources();
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 
-// ──────────────── Targets ────────────────
+// ──────────────── Цели ────────────────
 
 async function loadTargets() {
     try {
@@ -170,7 +170,7 @@ async function loadTargets() {
         tbody.innerHTML = '';
 
         if (targets.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No target channels added yet</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Целевые каналы ещё не добавлены</td></tr>';
             return targets;
         }
 
@@ -180,12 +180,12 @@ async function loadTargets() {
                     <td><strong>${escHtml(t.title)}</strong><br><small style="color:var(--text-muted)">${escHtml(t.channel_id)}</small></td>
                     <td>
                         <span class="badge ${t.is_active ? 'badge-active' : 'badge-inactive'}">
-                            ${t.is_active ? 'Active' : 'Inactive'}
+                            ${t.is_active ? 'Активен' : 'Пауза'}
                         </span>
                     </td>
                     <td>
-                        <button class="btn btn-sm btn-warning" onclick="toggleTarget(${t.id})">${t.is_active ? 'Pause' : 'Resume'}</button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteTarget(${t.id})">Delete</button>
+                        <button class="btn btn-sm btn-warning" onclick="toggleTarget(${t.id})">${t.is_active ? 'Пауза' : 'Запустить'}</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteTarget(${t.id})">Удалить</button>
                     </td>
                 </tr>
             `;
@@ -193,7 +193,7 @@ async function loadTargets() {
 
         return targets;
     } catch (e) {
-        showToast('Failed to load targets: ' + e.message, 'error');
+        showToast('Ошибка загрузки целей: ' + e.message, 'error');
         return [];
     }
 }
@@ -209,36 +209,36 @@ async function addTarget() {
     try {
         await apiPost('/api/targets', fd);
         input.value = '';
-        showToast('Target channel added');
+        showToast('Целевой канал добавлен');
         await Promise.all([loadTargets(), loadStats(), updateMappingSelects()]);
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 async function deleteTarget(id) {
-    if (!confirm('Delete this target channel?')) return;
+    if (!confirm('Удалить этот целевой канал?')) return;
     try {
         await apiDelete(`/api/targets/${id}`);
-        showToast('Target deleted');
+        showToast('Цель удалена');
         await Promise.all([loadTargets(), loadStats(), loadMappings(), updateMappingSelects()]);
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 async function toggleTarget(id) {
     try {
         const result = await apiPost(`/api/targets/${id}/toggle`, new FormData());
-        showToast(result.is_active ? 'Target activated' : 'Target paused');
+        showToast(result.is_active ? 'Цель активирована' : 'Цель на паузе');
         await loadTargets();
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 
-// ──────────────── Mappings ────────────────
+// ──────────────── Связи ────────────────
 
 async function loadMappings() {
     try {
@@ -247,7 +247,7 @@ async function loadMappings() {
         tbody.innerHTML = '';
 
         if (mappings.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No mappings created yet</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Связи ещё не созданы</td></tr>';
             return;
         }
 
@@ -258,18 +258,18 @@ async function loadMappings() {
                     <td><strong>${escHtml(m.target_title)}</strong><br><small style="color:var(--text-muted)">${escHtml(m.target_channel)}</small></td>
                     <td>
                         <span class="badge ${m.is_active ? 'badge-active' : 'badge-inactive'}">
-                            ${m.is_active ? 'Active' : 'Inactive'}
+                            ${m.is_active ? 'Активна' : 'Пауза'}
                         </span>
                     </td>
                     <td>
-                        <button class="btn btn-sm btn-warning" onclick="toggleMapping(${m.id})">${m.is_active ? 'Pause' : 'Resume'}</button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteMapping(${m.id})">Delete</button>
+                        <button class="btn btn-sm btn-warning" onclick="toggleMapping(${m.id})">${m.is_active ? 'Пауза' : 'Запустить'}</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteMapping(${m.id})">Удалить</button>
                     </td>
                 </tr>
             `;
         });
     } catch (e) {
-        showToast('Failed to load mappings: ' + e.message, 'error');
+        showToast('Ошибка загрузки связей: ' + e.message, 'error');
     }
 }
 
@@ -282,13 +282,12 @@ async function updateMappingSelects() {
     const srcSelect = document.getElementById('mapping-source');
     const tgtSelect = document.getElementById('mapping-target');
 
-    srcSelect.innerHTML = '<option value="">-- Select source --</option>';
-    targets.forEach(() => {});
+    srcSelect.innerHTML = '<option value="">-- Выберите источник --</option>';
     sources.forEach(s => {
         srcSelect.innerHTML += `<option value="${s.id}">${escHtml(s.title)} (${escHtml(s.channel_id)})</option>`;
     });
 
-    tgtSelect.innerHTML = '<option value="">-- Select target --</option>';
+    tgtSelect.innerHTML = '<option value="">-- Выберите цель --</option>';
     targets.forEach(t => {
         tgtSelect.innerHTML += `<option value="${t.id}">${escHtml(t.title)} (${escHtml(t.channel_id)})</option>`;
     });
@@ -299,7 +298,7 @@ async function addMapping() {
     const tgtSelect = document.getElementById('mapping-target');
 
     if (!srcSelect.value || !tgtSelect.value) {
-        showToast('Select both source and target channels', 'error');
+        showToast('Выберите источник и цель', 'error');
         return;
     }
 
@@ -309,38 +308,38 @@ async function addMapping() {
 
     try {
         await apiPost('/api/mappings', fd);
-        showToast('Mapping created');
+        showToast('Связь создана');
         srcSelect.value = '';
         tgtSelect.value = '';
         await Promise.all([loadMappings(), loadStats()]);
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 async function deleteMapping(id) {
-    if (!confirm('Delete this mapping?')) return;
+    if (!confirm('Удалить эту связь?')) return;
     try {
         await apiDelete(`/api/mappings/${id}`);
-        showToast('Mapping deleted');
+        showToast('Связь удалена');
         await Promise.all([loadMappings(), loadStats()]);
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 async function toggleMapping(id) {
     try {
         const result = await apiPost(`/api/mappings/${id}/toggle`, new FormData());
-        showToast(result.is_active ? 'Mapping activated' : 'Mapping paused');
+        showToast(result.is_active ? 'Связь активирована' : 'Связь на паузе');
         await loadMappings();
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     }
 }
 
 
-// ──────────────── Messages ────────────────
+// ──────────────── Сообщения ────────────────
 
 async function loadMessages() {
     try {
@@ -349,20 +348,20 @@ async function loadMessages() {
         tbody.innerHTML = '';
 
         if (messages.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No messages grabbed yet</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Сообщения ещё не загружены</td></tr>';
             return;
         }
 
         messages.forEach(m => {
-            const grabbed = m.grabbed_at ? new Date(m.grabbed_at).toLocaleString() : '-';
+            const grabbed = m.grabbed_at ? new Date(m.grabbed_at).toLocaleString('ru-RU') : '-';
             tbody.innerHTML += `
                 <tr>
                     <td>${escHtml(m.source_title)}</td>
-                    <td style="max-width:350px;overflow:hidden;text-overflow:ellipsis">${escHtml(m.text || '(media)')}</td>
-                    <td>${m.has_media ? 'Yes' : 'No'}</td>
+                    <td style="max-width:350px;overflow:hidden;text-overflow:ellipsis">${escHtml(m.text || '(медиа)')}</td>
+                    <td>${m.has_media ? 'Да' : 'Нет'}</td>
                     <td>
                         <span class="badge ${m.is_posted ? 'badge-posted' : 'badge-pending'}">
-                            ${m.is_posted ? 'Posted' : 'Pending'}
+                            ${m.is_posted ? 'Опубликовано' : 'Ожидает'}
                         </span>
                     </td>
                     <td>${grabbed}</td>
@@ -370,32 +369,32 @@ async function loadMessages() {
             `;
         });
     } catch (e) {
-        showToast('Failed to load messages: ' + e.message, 'error');
+        showToast('Ошибка загрузки сообщений: ' + e.message, 'error');
     }
 }
 
 
-// ──────────────── Grab Now ────────────────
+// ──────────────── Забрать сейчас ────────────────
 
 async function grabNow() {
     const btn = document.getElementById('grab-now-btn');
     btn.disabled = true;
-    btn.textContent = 'Grabbing...';
+    btn.textContent = 'Загрузка...';
 
     try {
         const result = await apiPost('/api/grab-now', new FormData());
-        showToast(`Grabbed: ${result.stats.grabbed}, Posted: ${result.stats.posted}`);
+        showToast(`Забрано: ${result.stats.grabbed}, Опубликовано: ${result.stats.posted}`);
         await Promise.all([loadStats(), loadMessages()]);
     } catch (e) {
-        showToast('Error: ' + e.message, 'error');
+        showToast('Ошибка: ' + e.message, 'error');
     } finally {
         btn.disabled = false;
-        btn.textContent = 'Grab Now';
+        btn.textContent = 'Забрать сейчас';
     }
 }
 
 
-// ──────────────── Utils ────────────────
+// ──────────────── Утилиты ────────────────
 
 function escHtml(str) {
     if (!str) return '';
@@ -405,7 +404,7 @@ function escHtml(str) {
 }
 
 
-// ──────────────── Init ────────────────
+// ──────────────── Инициализация ────────────────
 
 document.addEventListener('DOMContentLoaded', async () => {
     await Promise.all([
@@ -416,6 +415,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         updateMappingSelects(),
     ]);
 
-    // Auto-refresh stats every 30 seconds
     setInterval(loadStats, 30000);
 });

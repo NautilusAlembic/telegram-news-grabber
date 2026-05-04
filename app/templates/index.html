@@ -3,75 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telegram News Grabber</title>
+    <title>TG Граббер Новостей</title>
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
 
 <nav class="navbar">
-    <h1><span>TG</span> News Grabber</h1>
-    <button class="btn btn-success" id="grab-now-btn" onclick="grabNow()">Grab Now</button>
+    <h1><span>TG</span> Граббер Новостей</h1>
+    <div style="display:flex;align-items:center;gap:0.8rem">
+        <button class="btn btn-success" id="grab-now-btn" onclick="grabNow()">Забрать сейчас</button>
+        <a href="/settings" class="btn btn-sm" style="background:var(--bg-input);color:var(--text)">{{ username }}</a>
+        <a href="/logout" class="btn btn-sm btn-danger">Выйти</a>
+    </div>
 </nav>
 
 <div class="container">
-    <!-- Stats -->
+    <!-- Статистика -->
     <div class="stats-grid">
         <div class="stat-card">
             <div class="number" id="stat-sources">0</div>
-            <div class="label">Source Channels</div>
+            <div class="label">Источники</div>
         </div>
         <div class="stat-card">
             <div class="number" id="stat-targets">0</div>
-            <div class="label">Target Channels</div>
+            <div class="label">Цели</div>
         </div>
         <div class="stat-card">
             <div class="number" id="stat-mappings">0</div>
-            <div class="label">Active Mappings</div>
+            <div class="label">Связи</div>
         </div>
         <div class="stat-card">
             <div class="number" id="stat-grabbed">0</div>
-            <div class="label">Messages Grabbed</div>
+            <div class="label">Забрано</div>
         </div>
         <div class="stat-card">
             <div class="number" id="stat-posted">0</div>
-            <div class="label">Messages Posted</div>
+            <div class="label">Опубликовано</div>
         </div>
     </div>
 
-    <!-- Tabs -->
+    <!-- Вкладки -->
     <div class="tabs">
-        <button class="tab-btn active" data-tab="tab-sources">Sources</button>
-        <button class="tab-btn" data-tab="tab-targets">Targets</button>
-        <button class="tab-btn" data-tab="tab-mappings">Mappings</button>
-        <button class="tab-btn" data-tab="tab-messages">Messages</button>
+        <button class="tab-btn active" data-tab="tab-sources">Источники</button>
+        <button class="tab-btn" data-tab="tab-targets">Цели</button>
+        <button class="tab-btn" data-tab="tab-mappings">Связи</button>
+        <button class="tab-btn" data-tab="tab-messages">Сообщения</button>
     </div>
 
-    <!-- Sources Tab -->
+    <!-- Вкладка: Источники -->
     <div class="tab-content active" id="tab-sources">
         <div class="card">
-            <h3>Add Source Channel</h3>
+            <h3>Добавить канал-источник</h3>
             <div class="form-row">
                 <div class="form-group">
-                    <label>Channel username or ID</label>
-                    <input type="text" id="source-input" placeholder="@channel_name or -1001234567890">
+                    <label>Юзернейм или ID канала</label>
+                    <input type="text" id="source-input" placeholder="@channel_name или -1001234567890">
                 </div>
-                <button class="btn btn-primary" onclick="addSource()">Add Source</button>
+                <button class="btn btn-primary" onclick="addSource()">Добавить</button>
             </div>
             <p style="font-size:0.8rem;color:var(--text-muted)">
-                Enter the channel username (e.g. @durov) or numeric ID (e.g. -1001234567890).
-                Your Telegram account must have access to this channel.
+                Введите юзернейм канала (напр. @durov) или числовой ID (напр. -1001234567890).
+                Ваш Telegram аккаунт должен иметь доступ к этому каналу.
             </p>
         </div>
         <div class="card">
-            <h3>Source Channels</h3>
+            <h3>Каналы-источники</h3>
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>Channel</th>
-                            <th>Status</th>
-                            <th>Last Message ID</th>
-                            <th>Actions</th>
+                            <th>Канал</th>
+                            <th>Статус</th>
+                            <th>Последнее сообщение</th>
+                            <th>Действия</th>
                         </tr>
                     </thead>
                     <tbody id="sources-table"></tbody>
@@ -80,30 +84,30 @@
         </div>
     </div>
 
-    <!-- Targets Tab -->
+    <!-- Вкладка: Цели -->
     <div class="tab-content" id="tab-targets">
         <div class="card">
-            <h3>Add Target Channel</h3>
+            <h3>Добавить целевой канал</h3>
             <div class="form-row">
                 <div class="form-group">
-                    <label>Channel username or ID</label>
-                    <input type="text" id="target-input" placeholder="@my_channel or -1001234567890">
+                    <label>Юзернейм или ID канала</label>
+                    <input type="text" id="target-input" placeholder="@my_channel или -1001234567890">
                 </div>
-                <button class="btn btn-primary" onclick="addTarget()">Add Target</button>
+                <button class="btn btn-primary" onclick="addTarget()">Добавить</button>
             </div>
             <p style="font-size:0.8rem;color:var(--text-muted)">
-                Your Telegram account must be an admin in the target channel to post messages.
+                Ваш Telegram аккаунт должен быть администратором целевого канала для публикации сообщений.
             </p>
         </div>
         <div class="card">
-            <h3>Target Channels</h3>
+            <h3>Целевые каналы</h3>
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>Channel</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th>Канал</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
                         </tr>
                     </thead>
                     <tbody id="targets-table"></tbody>
@@ -112,36 +116,36 @@
         </div>
     </div>
 
-    <!-- Mappings Tab -->
+    <!-- Вкладка: Связи -->
     <div class="tab-content" id="tab-mappings">
         <div class="card">
-            <h3>Create Mapping</h3>
+            <h3>Создать связь</h3>
             <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem">
-                A mapping connects a source channel to a target channel.
-                New messages from the source will be automatically posted to the target.
+                Связь соединяет канал-источник с целевым каналом.
+                Новые сообщения из источника будут автоматически публиковаться в цели.
             </p>
             <div class="form-row">
                 <div class="form-group">
-                    <label>Source Channel</label>
+                    <label>Канал-источник</label>
                     <select id="mapping-source"></select>
                 </div>
                 <div class="form-group">
-                    <label>Target Channel</label>
+                    <label>Целевой канал</label>
                     <select id="mapping-target"></select>
                 </div>
-                <button class="btn btn-primary" onclick="addMapping()">Create Mapping</button>
+                <button class="btn btn-primary" onclick="addMapping()">Создать связь</button>
             </div>
         </div>
         <div class="card">
-            <h3>Active Mappings</h3>
+            <h3>Активные связи</h3>
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>Source</th>
-                            <th>Target</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th>Источник</th>
+                            <th>Цель</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
                         </tr>
                     </thead>
                     <tbody id="mappings-table"></tbody>
@@ -150,19 +154,19 @@
         </div>
     </div>
 
-    <!-- Messages Tab -->
+    <!-- Вкладка: Сообщения -->
     <div class="tab-content" id="tab-messages">
         <div class="card">
-            <h3>Recent Messages</h3>
+            <h3>Последние сообщения</h3>
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>Source</th>
-                            <th>Text</th>
-                            <th>Media</th>
-                            <th>Status</th>
-                            <th>Grabbed At</th>
+                            <th>Источник</th>
+                            <th>Текст</th>
+                            <th>Медиа</th>
+                            <th>Статус</th>
+                            <th>Дата</th>
                         </tr>
                     </thead>
                     <tbody id="messages-table"></tbody>

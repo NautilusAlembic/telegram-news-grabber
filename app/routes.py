@@ -1,7 +1,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Form
+from fastapi import APIRouter, Depends, HTTPException, Form, Request
 from sqlalchemy import delete, select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,13 +13,20 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
 
+
+async def require_auth(request: Request) -> None:
+    if request.session.get("user_id") is None:
+        raise HTTPException(status_code=401, detail="Требуется авторизация")
+
+
 Session = Annotated[AsyncSession, Depends(get_session)]
+Auth = Annotated[None, Depends(require_auth)]
 
 
 # ──────────────── Source Channels ────────────────
 
 @router.get("/sources")
-async def list_sources(session: Session):
+async def list_sources(session: Session, _auth: Auth = None):
     result = await session.execute(
         select(SourceChannel).order_by(SourceChannel.created_at.desc())
     )
@@ -41,6 +48,7 @@ async def list_sources(session: Session):
 async def add_source(
     session: Session,
     channel_id: Annotated[str, Form()],
+    _auth: Auth = None,
 ):
     channel_id = channel_id.strip()
     if not channel_id:
@@ -74,7 +82,7 @@ async def add_source(
 
 
 @router.delete("/sources/{source_id}")
-async def delete_source(source_id: int, session: Session):
+async def delete_source(source_id: int, session: Session, _auth: Auth = None):
     result = await session.execute(
         select(SourceChannel).where(SourceChannel.id == source_id)
     )
@@ -87,7 +95,7 @@ async def delete_source(source_id: int, session: Session):
 
 
 @router.post("/sources/{source_id}/toggle")
-async def toggle_source(source_id: int, session: Session):
+async def toggle_source(source_id: int, session: Session, _auth: Auth = None):
     result = await session.execute(
         select(SourceChannel).where(SourceChannel.id == source_id)
     )
@@ -102,7 +110,7 @@ async def toggle_source(source_id: int, session: Session):
 # ──────────────── Target Channels ────────────────
 
 @router.get("/targets")
-async def list_targets(session: Session):
+async def list_targets(session: Session, _auth: Auth = None):
     result = await session.execute(
         select(TargetChannel).order_by(TargetChannel.created_at.desc())
     )
@@ -123,6 +131,7 @@ async def list_targets(session: Session):
 async def add_target(
     session: Session,
     channel_id: Annotated[str, Form()],
+    _auth: Auth = None,
 ):
     channel_id = channel_id.strip()
     if not channel_id:
@@ -151,7 +160,7 @@ async def add_target(
 
 
 @router.delete("/targets/{target_id}")
-async def delete_target(target_id: int, session: Session):
+async def delete_target(target_id: int, session: Session, _auth: Auth = None):
     result = await session.execute(
         select(TargetChannel).where(TargetChannel.id == target_id)
     )
@@ -164,7 +173,7 @@ async def delete_target(target_id: int, session: Session):
 
 
 @router.post("/targets/{target_id}/toggle")
-async def toggle_target(target_id: int, session: Session):
+async def toggle_target(target_id: int, session: Session, _auth: Auth = None):
     result = await session.execute(
         select(TargetChannel).where(TargetChannel.id == target_id)
     )
@@ -179,7 +188,7 @@ async def toggle_target(target_id: int, session: Session):
 # ──────────────── Mappings ────────────────
 
 @router.get("/mappings")
-async def list_mappings(session: Session):
+async def list_mappings(session: Session, _auth: Auth = None):
     result = await session.execute(
         select(ChannelMapping).order_by(ChannelMapping.created_at.desc())
     )
@@ -208,6 +217,7 @@ async def add_mapping(
     session: Session,
     source_id: Annotated[int, Form()],
     target_id: Annotated[int, Form()],
+    _auth: Auth = None,
 ):
     src = await session.get(SourceChannel, source_id)
     if not src:
@@ -242,7 +252,7 @@ async def add_mapping(
 
 
 @router.delete("/mappings/{mapping_id}")
-async def delete_mapping(mapping_id: int, session: Session):
+async def delete_mapping(mapping_id: int, session: Session, _auth: Auth = None):
     result = await session.execute(
         select(ChannelMapping).where(ChannelMapping.id == mapping_id)
     )
@@ -255,7 +265,7 @@ async def delete_mapping(mapping_id: int, session: Session):
 
 
 @router.post("/mappings/{mapping_id}/toggle")
-async def toggle_mapping(mapping_id: int, session: Session):
+async def toggle_mapping(mapping_id: int, session: Session, _auth: Auth = None):
     result = await session.execute(
         select(ChannelMapping).where(ChannelMapping.id == mapping_id)
     )
@@ -270,7 +280,7 @@ async def toggle_mapping(mapping_id: int, session: Session):
 # ──────────────── Stats & Actions ────────────────
 
 @router.get("/stats")
-async def get_stats(session: Session):
+async def get_stats(session: Session, _auth: Auth = None):
     sources_count = await session.scalar(select(func.count(SourceChannel.id)))
     targets_count = await session.scalar(select(func.count(TargetChannel.id)))
     mappings_count = await session.scalar(select(func.count(ChannelMapping.id)))
@@ -289,7 +299,7 @@ async def get_stats(session: Session):
 
 
 @router.post("/grab-now")
-async def trigger_grab():
+async def trigger_grab(_auth: Auth = None):
     """Manually trigger a grab cycle."""
     try:
         stats = await grab_and_post()
@@ -299,7 +309,7 @@ async def trigger_grab():
 
 
 @router.get("/messages")
-async def list_messages(session: Session, limit: int = 50, offset: int = 0):
+async def list_messages(session: Session, limit: int = 50, offset: int = 0, _auth: Auth = None):
     result = await session.execute(
         select(GrabbedMessage)
         .order_by(GrabbedMessage.grabbed_at.desc())
