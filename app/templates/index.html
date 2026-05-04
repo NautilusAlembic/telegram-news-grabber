@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram News Grabber</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <h1><span>TG</span> News Grabber</h1>
+    <button class="btn btn-success" id="grab-now-btn" onclick="grabNow()">Grab Now</button>
+</nav>
+
+<div class="container">
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="number" id="stat-sources">0</div>
+            <div class="label">Source Channels</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="stat-targets">0</div>
+            <div class="label">Target Channels</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="stat-mappings">0</div>
+            <div class="label">Active Mappings</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="stat-grabbed">0</div>
+            <div class="label">Messages Grabbed</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" id="stat-posted">0</div>
+            <div class="label">Messages Posted</div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-sources">Sources</button>
+        <button class="tab-btn" data-tab="tab-targets">Targets</button>
+        <button class="tab-btn" data-tab="tab-mappings">Mappings</button>
+        <button class="tab-btn" data-tab="tab-messages">Messages</button>
+    </div>
+
+    <!-- Sources Tab -->
+    <div class="tab-content active" id="tab-sources">
+        <div class="card">
+            <h3>Add Source Channel</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Channel username or ID</label>
+                    <input type="text" id="source-input" placeholder="@channel_name or -1001234567890">
+                </div>
+                <button class="btn btn-primary" onclick="addSource()">Add Source</button>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-muted)">
+                Enter the channel username (e.g. @durov) or numeric ID (e.g. -1001234567890).
+                Your Telegram account must have access to this channel.
+            </p>
+        </div>
+        <div class="card">
+            <h3>Source Channels</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Channel</th>
+                            <th>Status</th>
+                            <th>Last Message ID</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sources-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Targets Tab -->
+    <div class="tab-content" id="tab-targets">
+        <div class="card">
+            <h3>Add Target Channel</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Channel username or ID</label>
+                    <input type="text" id="target-input" placeholder="@my_channel or -1001234567890">
+                </div>
+                <button class="btn btn-primary" onclick="addTarget()">Add Target</button>
+            </div>
+            <p style="font-size:0.8rem;color:var(--text-muted)">
+                Your Telegram account must be an admin in the target channel to post messages.
+            </p>
+        </div>
+        <div class="card">
+            <h3>Target Channels</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Channel</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="targets-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mappings Tab -->
+    <div class="tab-content" id="tab-mappings">
+        <div class="card">
+            <h3>Create Mapping</h3>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem">
+                A mapping connects a source channel to a target channel.
+                New messages from the source will be automatically posted to the target.
+            </p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Source Channel</label>
+                    <select id="mapping-source"></select>
+                </div>
+                <div class="form-group">
+                    <label>Target Channel</label>
+                    <select id="mapping-target"></select>
+                </div>
+                <button class="btn btn-primary" onclick="addMapping()">Create Mapping</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Active Mappings</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Target</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mappings-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Tab -->
+    <div class="tab-content" id="tab-messages">
+        <div class="card">
+            <h3>Recent Messages</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Text</th>
+                            <th>Media</th>
+                            <th>Status</th>
+                            <th>Grabbed At</th>
+                        </tr>
+                    </thead>
+                    <tbody id="messages-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
