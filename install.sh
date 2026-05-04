@@ -3,13 +3,13 @@ set -e
 
 # ─────────────────────────────────────────────────────────
 #  TG Граббер Новостей — Установочный скрипт для VPS
-#  Использование: bash <(curl -sL https://raw.githubusercontent.com/NautilusAlembic/telegram-news-grabber/main/install.sh)
 # ─────────────────────────────────────────────────────────
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 CYAN='\033[0;36m'
+BOLD='\033[1m'
 NC='\033[0m'
 
 INSTALL_DIR="$HOME/telegram-news-grabber"
@@ -19,6 +19,18 @@ echo -e "${CYAN}╔════════════════════�
 echo -e "${CYAN}║   TG Граббер Новостей — Установка        ║${NC}"
 echo -e "${CYAN}╚══════════════════════════════════════════╝${NC}"
 echo ""
+
+# Проверка git
+if ! command -v git &>/dev/null; then
+    echo -e "${YELLOW}Устанавливаю git...${NC}"
+    if command -v apt-get &>/dev/null; then
+        sudo apt-get update -qq && sudo apt-get install -y -qq git
+    elif command -v yum &>/dev/null; then
+        sudo yum install -y git
+    elif command -v dnf &>/dev/null; then
+        sudo dnf install -y git
+    fi
+fi
 
 # Проверка Python
 echo -e "${YELLOW}[1/6] Проверка Python...${NC}"
@@ -39,14 +51,20 @@ else
     fi
 fi
 
-# Проверка pip
+# Проверка pip и venv
 echo -e "${YELLOW}[2/6] Проверка pip...${NC}"
 if ! python3 -m pip --version &>/dev/null; then
     echo -e "${YELLOW}  Устанавливаю pip...${NC}"
     if command -v apt-get &>/dev/null; then
-        sudo apt-get install -y -qq python3-pip
+        sudo apt-get install -y -qq python3-pip python3-venv
     else
         curl -sS https://bootstrap.pypa.io/get-pip.py | python3
+    fi
+fi
+# Ensure venv module is available
+if ! python3 -m venv --help &>/dev/null 2>&1; then
+    if command -v apt-get &>/dev/null; then
+        sudo apt-get install -y -qq python3-venv
     fi
 fi
 echo -e "${GREEN}  pip готов${NC}"
@@ -63,9 +81,12 @@ else
 fi
 echo -e "${GREEN}  Проект загружен в $INSTALL_DIR${NC}"
 
+# Создание data директории
+mkdir -p "$INSTALL_DIR/data"
+
 # Установка зависимостей
 echo -e "${YELLOW}[4/6] Установка зависимостей...${NC}"
-python3 -m venv "$INSTALL_DIR/venv" 2>/dev/null || python3 -m venv "$INSTALL_DIR/venv"
+python3 -m venv "$INSTALL_DIR/venv"
 source "$INSTALL_DIR/venv/bin/activate"
 pip install --upgrade pip -q
 pip install -e . -q
@@ -80,7 +101,7 @@ if [ ! -f "$INSTALL_DIR/.env" ]; then
     echo ""
     read -p "  Введите TELEGRAM_API_ID: " API_ID
     read -p "  Введите TELEGRAM_API_HASH: " API_HASH
-    read -p "  Порт веб-админки (по умолчанию 8080): " WEB_PORT
+    read -p "  Порт веб-админки [8080]: " WEB_PORT
     WEB_PORT=${WEB_PORT:-8080}
 
     cat > "$INSTALL_DIR/.env" <<EOF
@@ -125,11 +146,25 @@ else
     echo -e "${YELLOW}  systemd не найден, автозапуск не настроен${NC}"
 fi
 
-# Авторизация в Telegram
+# Получение IP и порта
+SERVER_IP=$(hostname -I 2>/dev/null | awk '{print $1}' || echo "ваш_ip")
+WEB_PORT=$(grep WEB_PORT "$INSTALL_DIR/.env" 2>/dev/null | cut -d= -f2 || echo "8080")
+
+# Итоговое сообщение
 echo ""
-echo -e "${CYAN}══════════════════════════════════════════${NC}"
-echo -e "${CYAN}  Установка завершена!${NC}"
-echo -e "${CYAN}══════════════════════════════════════════${NC}"
+echo -e "${CYAN}══════════════════════════════════════════════════════${NC}"
+echo -e "${CYAN}           УСТАНОВКА ЗАВЕРШЕНА!${NC}"
+echo -e "${CYAN}══════════════════════════════════════════════════════${NC}"
+echo ""
+echo -e "${BOLD}  Панель управления:${NC}"
+echo -e "  ${GREEN}http://${SERVER_IP}:${WEB_PORT}${NC}"
+echo ""
+echo -e "${BOLD}  Данные для входа:${NC}"
+echo -e "  Логин:  ${GREEN}admin${NC}"
+echo -e "  Пароль: ${GREEN}admin${NC}"
+echo -e "  ${YELLOW}(можно изменить в разделе Настройки)${NC}"
+echo ""
+echo -e "${CYAN}══════════════════════════════════════════════════════${NC}"
 echo ""
 echo -e "${YELLOW}Следующие шаги:${NC}"
 echo ""
@@ -146,7 +181,6 @@ else
     echo -e "     ${GREEN}export \$(cat .env | xargs) && python run.py${NC}"
 fi
 echo ""
-WEB_PORT=$(grep WEB_PORT "$INSTALL_DIR/.env" 2>/dev/null | cut -d= -f2 || echo "8080")
 echo -e "  3. Откройте веб-админку:"
-echo -e "     ${GREEN}http://ваш_ip:${WEB_PORT}${NC}"
+echo -e "     ${GREEN}http://${SERVER_IP}:${WEB_PORT}${NC}"
 echo ""

@@ -10,7 +10,11 @@
 
 <nav class="navbar">
     <h1><span>TG</span> Граббер Новостей</h1>
-    <button class="btn btn-success" id="grab-now-btn" onclick="grabNow()">Забрать сейчас</button>
+    <div style="display:flex;align-items:center;gap:0.8rem">
+        <button class="btn btn-success" id="grab-now-btn" onclick="grabNow()">Забрать сейчас</button>
+        <a href="/settings" class="btn btn-sm" style="background:var(--bg-input);color:var(--text)">{{ username }}</a>
+        <a href="/logout" class="btn btn-sm btn-danger">Выйти</a>
+    </div>
 </nav>
 
 <div class="container">

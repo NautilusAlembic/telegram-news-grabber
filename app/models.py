@@ -1,8 +1,43 @@
 import datetime
+import hashlib
+import secrets
+
 from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+
+
+class AdminUser(Base):
+    __tablename__ = "admin_users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    username: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    salt: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime, server_default=func.now()
+    )
+
+    @staticmethod
+    def hash_password(password: str, salt: str) -> str:
+        return hashlib.sha256((salt + password).encode()).hexdigest()
+
+    @classmethod
+    def create(cls, username: str, password: str) -> "AdminUser":
+        salt = secrets.token_hex(16)
+        return cls(
+            username=username,
+            password_hash=cls.hash_password(password, salt),
+            salt=salt,
+        )
+
+    def check_password(self, password: str) -> bool:
+        return self.password_hash == self.hash_password(password, self.salt)
+
+    def set_password(self, password: str) -> None:
+        self.salt = secrets.token_hex(16)
+        self.password_hash = self.hash_password(password, self.salt)
 
 
 class SourceChannel(Base):
